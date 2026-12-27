@@ -14,8 +14,11 @@ import { Input } from "@/components/ui/input";
 import { formatVND } from "@/lib/format";
 import type { CarIndexItem, DealershipInfo } from "@/lib/types";
 
-const HANOI_REGISTRATION_PERCENT = 12;
-const OTHER_REGISTRATION_PERCENT = 10;
+const LOCATION_CONFIG: Record<string, { registrationPercent: number; plateFee: number }> = {
+  hanoi: { registrationPercent: 12, plateFee: 20_000_000 },
+  hcm: { registrationPercent: 10, plateFee: 20_000_000 },
+  other: { registrationPercent: 10, plateFee: 1_000_000 },
+};
 const INSURANCE_RATE = 0.015;
 const SERVICE_FEE = 5_000_000;
 
@@ -32,11 +35,10 @@ export function RollingCostCalculator({
 
   const selectedCar = cars.find((c) => c.slug === carSlug);
 
-  const registrationPercent =
-    location === "hanoi" ? HANOI_REGISTRATION_PERCENT : OTHER_REGISTRATION_PERCENT;
+  const { registrationPercent, plateFee } =
+    LOCATION_CONFIG[location] ?? LOCATION_CONFIG.other;
   const registrationFee = Math.round((variantPrice * registrationPercent) / 100);
   const insurance = variantPrice * INSURANCE_RATE;
-  const plateFee = location === "hanoi" ? 20_000_000 : 1_000_000;
   const total = variantPrice + registrationFee + insurance + plateFee + SERVICE_FEE;
 
   const handleCarChange = (slug: string | null) => {
@@ -84,6 +86,7 @@ export function RollingCostCalculator({
             </SelectTrigger>
             <SelectContent>
               <SelectItem value="hanoi">Hà Nội</SelectItem>
+              <SelectItem value="hcm">TP. Hồ Chí Minh</SelectItem>
               <SelectItem value="other">Tỉnh khác</SelectItem>
             </SelectContent>
           </Select>
