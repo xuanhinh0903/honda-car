@@ -14,7 +14,8 @@ import { Input } from "@/components/ui/input";
 import { formatVND } from "@/lib/format";
 import type { CarIndexItem, DealershipInfo } from "@/lib/types";
 
-const REGISTRATION_FEE_RATE = 0.1;
+const HANOI_REGISTRATION_PERCENT = 12;
+const OTHER_REGISTRATION_PERCENT = 10;
 const INSURANCE_RATE = 0.015;
 const SERVICE_FEE = 5_000_000;
 
@@ -31,7 +32,9 @@ export function RollingCostCalculator({
 
   const selectedCar = cars.find((c) => c.slug === carSlug);
 
-  const registrationFee = variantPrice * REGISTRATION_FEE_RATE;
+  const registrationPercent =
+    location === "hanoi" ? HANOI_REGISTRATION_PERCENT : OTHER_REGISTRATION_PERCENT;
+  const registrationFee = Math.round((variantPrice * registrationPercent) / 100);
   const insurance = variantPrice * INSURANCE_RATE;
   const plateFee = location === "hanoi" ? 20_000_000 : 1_000_000;
   const total = variantPrice + registrationFee + insurance + plateFee + SERVICE_FEE;
@@ -74,9 +77,9 @@ export function RollingCostCalculator({
         </div>
 
         <div>
-          <Label>Khu vực đăng ký</Label>
+          <Label htmlFor="location">Khu vực đăng ký</Label>
           <Select value={location} onValueChange={(v) => setLocation(v ?? "hanoi")}>
-            <SelectTrigger className="w-full">
+            <SelectTrigger id="location" aria-label="Khu vực đăng ký" className="w-full">
               <SelectValue />
             </SelectTrigger>
             <SelectContent>
@@ -99,7 +102,7 @@ export function RollingCostCalculator({
               <span>{formatVND(variantPrice)}</span>
             </div>
             <div className="flex justify-between">
-              <span className="text-silver">Thuế trước bạ (10%)</span>
+              <span className="text-silver">Thuế trước bạ ({registrationPercent}%)</span>
               <span>{formatVND(registrationFee)}</span>
             </div>
             <div className="flex justify-between">
