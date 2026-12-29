@@ -17,7 +17,7 @@ import type { CarIndexItem, DealershipInfo } from "@/lib/types";
 const LOCATION_CONFIG: Record<string, { registrationPercent: number; plateFee: number }> = {
   hanoi: { registrationPercent: 12, plateFee: 20_000_000 },
   hcm: { registrationPercent: 10, plateFee: 20_000_000 },
-  other: { registrationPercent: 10, plateFee: 1_000_000 },
+  other: { registrationPercent: 10, plateFee: 2_000_000 },
 };
 const INSURANCE_RATE = 0.015;
 const SERVICE_FEE = 5_000_000;
