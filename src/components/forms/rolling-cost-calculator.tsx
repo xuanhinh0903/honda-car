@@ -14,7 +14,11 @@ import { Input } from "@/components/ui/input";
 import { formatVND } from "@/lib/format";
 import type { CarIndexItem, DealershipInfo } from "@/lib/types";
 
-const REGISTRATION_FEE_RATE = 0.1;
+const LOCATION_CONFIG: Record<string, { registrationPercent: number; plateFee: number }> = {
+  hanoi: { registrationPercent: 12, plateFee: 20_000_000 },
+  hcm: { registrationPercent: 10, plateFee: 20_000_000 },
+  other: { registrationPercent: 10, plateFee: 2_000_000 },
+};
 const INSURANCE_RATE = 0.015;
 const SERVICE_FEE = 5_000_000;
 
@@ -31,9 +35,10 @@ export function RollingCostCalculator({
 
   const selectedCar = cars.find((c) => c.slug === carSlug);
 
-  const registrationFee = variantPrice * REGISTRATION_FEE_RATE;
+  const { registrationPercent, plateFee } =
+    LOCATION_CONFIG[location] ?? LOCATION_CONFIG.other;
+  const registrationFee = Math.round((variantPrice * registrationPercent) / 100);
   const insurance = variantPrice * INSURANCE_RATE;
-  const plateFee = location === "hanoi" ? 20_000_000 : 2_000_000;
   const total = variantPrice + registrationFee + insurance + plateFee + SERVICE_FEE;
 
   const handleCarChange = (slug: string | null) => {
@@ -74,13 +79,14 @@ export function RollingCostCalculator({
         </div>
 
         <div>
-          <Label>Khu vực đăng ký</Label>
+          <Label htmlFor="location">Khu vực đăng ký</Label>
           <Select value={location} onValueChange={(v) => setLocation(v ?? "hanoi")}>
-            <SelectTrigger className="w-full">
+            <SelectTrigger id="location" aria-label="Khu vực đăng ký" className="w-full">
               <SelectValue />
             </SelectTrigger>
             <SelectContent>
               <SelectItem value="hanoi">Hà Nội</SelectItem>
+              <SelectItem value="hcm">TP. Hồ Chí Minh</SelectItem>
               <SelectItem value="other">Tỉnh khác</SelectItem>
             </SelectContent>
           </Select>
@@ -99,7 +105,7 @@ export function RollingCostCalculator({
               <span>{formatVND(variantPrice)}</span>
             </div>
             <div className="flex justify-between">
-              <span className="text-silver">Thuế trước bạ (10%)</span>
+              <span className="text-silver">Thuế trước bạ ({registrationPercent}%)</span>
               <span>{formatVND(registrationFee)}</span>
             </div>
             <div className="flex justify-between">
