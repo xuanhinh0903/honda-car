@@ -33,7 +33,7 @@ export function RollingCostCalculator({
 
   const registrationFee = variantPrice * REGISTRATION_FEE_RATE;
   const insurance = variantPrice * INSURANCE_RATE;
-  const plateFee = location === "hanoi" ? 20_000_000 : 1_000_000;
+  const plateFee = location === "hanoi" ? 20_000_000 : 2_000_000;
   const total = variantPrice + registrationFee + insurance + plateFee + SERVICE_FEE;
 
   const handleCarChange = (slug: string | null) => {
